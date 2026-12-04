@@ -99,7 +99,14 @@ manufacturer restricts background execution.
 
 Study mode uses Android app-usage and overlay capabilities to cover apps that
 are not allowed. These permissions are sensitive: Android shows their settings
-pages and the user must grant them explicitly.
+pages and the user must grant them explicitly. A phone PIN or biometric lock
+must be configured to start a session, and authentication is required to stop
+one early from within ConsistIQ.
+On a personally owned device, Study mode cannot prevent the device user from
+revoking permissions, force-stopping the app, or uninstalling it. It reports
+when the blocking permissions are revoked during a session; device-owner
+provisioning is required for managed-device kiosk restrictions. The interruption
+notification is best-effort and depends on Android notification permission.
 
 ### Create a study plan
 

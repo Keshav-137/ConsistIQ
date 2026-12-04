@@ -19,6 +19,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.Process
 import android.provider.Settings
+import android.util.Log
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.Button
@@ -38,6 +39,15 @@ class StudyBlockService : Service() {
     private val monitor = object : Runnable {
         override fun run() {
             if (endMillis > 0 && System.currentTimeMillis() >= endMillis) {
+                stopSelf()
+                return
+            }
+            if (!hasBlockingPermissions()) {
+                getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .edit()
+                    .putBoolean(KEY_INTERRUPTED, true)
+                    .apply()
+                showInterruptionNotification()
                 stopSelf()
                 return
             }
@@ -76,6 +86,7 @@ class StudyBlockService : Service() {
 
         prefs.edit()
             .putBoolean(KEY_ACTIVE, true)
+            .putBoolean(KEY_INTERRUPTED, false)
             .putLong(KEY_END, endMillis)
             .putBoolean(KEY_SILENT, silent)
             .putStringSet(KEY_ALLOWED, allowedPackages)
@@ -144,14 +155,51 @@ class StudyBlockService : Service() {
         }
     }
 
+    private fun showInterruptionNotification() {
+        val manager = getSystemService(NotificationManager::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    INTERRUPTION_CHANNEL_ID,
+                    "Study mode alerts",
+                    NotificationManager.IMPORTANCE_DEFAULT
+                )
+            )
+        }
+        val openApp = PendingIntent.getActivity(
+            this,
+            INTERRUPTION_NOTIFICATION_ID,
+            Intent(this, MainActivity::class.java).apply {
+                addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                        Intent.FLAG_ACTIVITY_SINGLE_TOP
+                )
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val notification = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(this, INTERRUPTION_CHANNEL_ID)
+        } else {
+            @Suppress("DEPRECATION")
+            Notification.Builder(this)
+        }.setSmallIcon(android.R.drawable.ic_lock_lock)
+            .setContentTitle("Study mode interrupted")
+            .setContentText(
+                "Required permissions were removed. Tap to review Study mode."
+            )
+            .setContentIntent(openApp)
+            .setAutoCancel(true)
+            .build()
+        try {
+            manager.notify(INTERRUPTION_NOTIFICATION_ID, notification)
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Could not post Study mode interruption notification.", e)
+        }
+    }
+
     private fun foregroundPackage(): String? {
-        val appOps = getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
-        if (appOps.checkOpNoThrow(
-                AppOpsManager.OPSTR_GET_USAGE_STATS,
-                Process.myUid(),
-                packageName
-            ) != AppOpsManager.MODE_ALLOWED
-        ) return null
+        if (!hasUsageAccess()) return null
 
         val usage = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
         val now = System.currentTimeMillis()
@@ -170,6 +218,18 @@ class StudyBlockService : Service() {
             }
         }
         return latestPackage
+    }
+
+    private fun hasBlockingPermissions(): Boolean =
+        hasUsageAccess() && Settings.canDrawOverlays(this)
+
+    private fun hasUsageAccess(): Boolean {
+        val appOps = getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+        return appOps.checkOpNoThrow(
+                AppOpsManager.OPSTR_GET_USAGE_STATS,
+                Process.myUid(),
+                packageName
+            ) != AppOpsManager.MODE_ALLOWED
     }
 
     private fun showBlockView(app: String) {
@@ -279,13 +339,18 @@ class StudyBlockService : Service() {
     companion object {
         const val PREFS = "consistiq_study_mode"
         const val KEY_ACTIVE = "active"
+        const val KEY_INTERRUPTED = "interrupted"
         const val KEY_END = "end"
         const val KEY_ALLOWED = "allowed"
         const val KEY_SILENT = "silent"
         const val KEY_PREVIOUS_FILTER = "previous_filter"
 
         private const val CHANNEL_ID = "consistiq_study_mode"
+        private const val INTERRUPTION_CHANNEL_ID =
+            "consistiq_study_mode_interruptions"
         private const val NOTIFICATION_ID = 9401
+        private const val INTERRUPTION_NOTIFICATION_ID = 9403
+        private const val TAG = "StudyBlockService"
         private const val CHECK_INTERVAL_MS = 700L
         private const val EVENT_LOOKBACK_MS = 15_000L
         private const val ACTION_START = "com.example.app.study.START"

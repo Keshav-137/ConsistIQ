@@ -74,6 +74,10 @@ class MainActivity : FlutterFragmentActivity() {
                                 StudyBlockService.KEY_ACTIVE,
                                 false
                             ),
+                            "interrupted" to prefs.getBoolean(
+                                StudyBlockService.KEY_INTERRUPTED,
+                                false
+                            ),
                             "end" to prefs.getLong(
                                 StudyBlockService.KEY_END,
                                 0L
