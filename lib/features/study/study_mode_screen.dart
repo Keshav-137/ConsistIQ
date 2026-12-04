@@ -28,6 +28,7 @@ class _StudyModeScreenState extends State<StudyModeScreen>
 
   Timer? _t;
   bool _active = false;
+  bool _interrupted = false;
   int _end = 0;
   int _totalMs = 0;
   bool _usage = false, _overlay = false, _dnd = false;
@@ -91,6 +92,7 @@ class _StudyModeScreenState extends State<StudyModeScreen>
       total = 0;
     }
     if (s.active == _active &&
+        s.interrupted == _interrupted &&
         s.end == _end &&
         u == _usage &&
         o == _overlay &&
@@ -100,6 +102,7 @@ class _StudyModeScreenState extends State<StudyModeScreen>
     }
     setState(() {
       _active = s.active;
+      _interrupted = s.interrupted;
       _end = s.end;
       _usage = u;
       _overlay = o;
@@ -320,6 +323,25 @@ class _StudyModeScreenState extends State<StudyModeScreen>
         title: 'Study mode',
         subtitle: 'Block distractions until you are done',
       ),
+
+      if (_interrupted)
+        GlassContainer(
+          padding: const EdgeInsets.all(16),
+          glowColor: AppTheme.red,
+          glowOpacity: 0.14,
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Icon(Icons.warning_amber_rounded, color: AppTheme.red),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Study mode protection was interrupted because a required '
+                'Android permission was removed. Restore Usage access and '
+                'Display over other apps, then start a new session.',
+                style: TextStyle(color: g.text),
+              ),
+            ),
+          ]),
+        ),
 
       // ------------------------------------------------------------- hero
       if (_active)

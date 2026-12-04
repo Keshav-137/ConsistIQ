@@ -61,17 +61,18 @@ class StudyModeService {
     }
   }
 
-  static Future<({bool active, int end})> status() async {
+  static Future<({bool active, bool interrupted, int end})> status() async {
     try {
       final r = await _ch.invokeMapMethod<String, dynamic>('status');
-      if (r == null) return (active: false, end: 0);
+      if (r == null) return (active: false, interrupted: false, end: 0);
       return (
         active: (r['active'] ?? false) as bool,
+        interrupted: (r['interrupted'] ?? false) as bool,
         end: ((r['end'] ?? 0) as num).toInt()
       );
     } catch (e) {
       debugPrint('StudyModeService.status failed: $e');
-      return (active: false, end: 0);
+      return (active: false, interrupted: false, end: 0);
     }
   }
 
