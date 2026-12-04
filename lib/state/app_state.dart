@@ -262,8 +262,9 @@ class AppState extends ChangeNotifier {
     snoozes.remove(k);
     if (!wasDone && dayDone(t, dk) && t.hasStreak) {
       final s = streakFor(t).current;
-      if (s > 0 && s % 7 == 0 && freezes < 3)
+      if (s > 0 && s % 7 == 0 && freezes < 3) {
         freezes++; // earn a freeze every 7 days
+      }
     }
     if (t.planId != null) planById(t.planId)?.markNextDone();
     await _commit();

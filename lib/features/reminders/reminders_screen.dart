@@ -183,8 +183,9 @@ class _ReminderRow extends StatelessWidget {
     final t = occ.task;
     final dim = occ.c != null;
     final sub = <String>[t.kind.label];
-    if (t.times.length > 1 && occ.time.label.isNotEmpty)
+    if (t.times.length > 1 && occ.time.label.isNotEmpty) {
       sub.add(occ.time.label);
+    }
     if (occ.done) sub.add('done');
     if (occ.skipped) sub.add('skipped');
 

@@ -237,8 +237,9 @@ class OccurrenceTile extends StatelessWidget {
         ? (t.timing == TaskTiming.completeBy ? 'By ' : 'At ')
         : '';
     final sub = <String>['$timeText${fmtHm(occ.time.hour, occ.time.minute)}'];
-    if (t.times.length > 1 && occ.time.label.isNotEmpty)
+    if (t.times.length > 1 && occ.time.label.isNotEmpty) {
       sub.add(occ.time.label);
+    }
     if (t.dose.isNotEmpty) sub.add(t.dose);
     final plan = st.planById(t.planId);
     if (plan?.nextDay != null) sub.add(plan!.nextDay!.title);
