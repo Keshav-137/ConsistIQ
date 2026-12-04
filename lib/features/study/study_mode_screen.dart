@@ -10,6 +10,7 @@ import '../../core/widgets/glass_widgets.dart'
     hide FadeSlideIn, Pressable, PulsingRings;
 import '../../core/widgets/motion.dart';
 import '../../data/models/app_settings.dart';
+import '../../services/auth_service.dart';
 import '../../services/study_mode_service.dart';
 import '../../state/app_state.dart';
 
@@ -116,8 +117,15 @@ class _StudyModeScreenState extends State<StudyModeScreen>
 
   Future<void> _start() async {
     if (_starting) return;
-    final settings = context.read<AppState>().settings;
     setState(() => _starting = true);
+    final authSupported = await AuthService.isSupported();
+    if (!mounted) return;
+    if (!authSupported) {
+      setState(() => _starting = false);
+      toast(context, 'Set up a phone PIN or biometric lock to use Study Mode.');
+      return;
+    }
+    final settings = context.read<AppState>().settings;
     final total = _minutes == null ? 0 : _minutes! * 60000;
     final end =
         _minutes == null ? 0 : DateTime.now().millisecondsSinceEpoch + total;
@@ -156,8 +164,21 @@ class _StudyModeScreenState extends State<StudyModeScreen>
       builder: (_) => const _StopChallenge(),
     );
     if (ok == true) {
-      await StudyModeService.stop();
-      if (mounted) setState(() => _totalMs = 0);
+      final authenticated =
+          await AuthService.authenticate('Confirm stopping Study Mode');
+      if (!mounted) return;
+      if (!authenticated) {
+        toast(context,
+            'Authentication was not completed. Study mode is still on.');
+        return;
+      }
+      final stopped = await StudyModeService.stop();
+      if (!mounted) return;
+      if (!stopped) {
+        toast(context, 'Could not stop study mode. It is still running.');
+        return;
+      }
+      setState(() => _totalMs = 0);
       await _refresh();
     }
   }
