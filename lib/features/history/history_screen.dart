@@ -231,22 +231,29 @@ class _Log extends StatefulWidget {
 
 class _LogState extends State<_Log> {
   List<Completion> _sortedItems = [];
+  List<Completion> _latestItems = [];
+  Map<String, List<Completion>> _itemsByTask = {};
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _sortedItems = context.read<AppState>().comps.values.toList()
       ..sort((a, b) => b.ts.compareTo(a.ts));
+    _latestItems = _sortedItems.take(40).toList();
+    _itemsByTask = {};
+    for (final item in _sortedItems) {
+      final taskItems = _itemsByTask.putIfAbsent(item.taskId, () => []);
+      if (taskItems.length < 40) taskItems.add(item);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final st = context.watch<AppState>();
     final g = context.glass;
-    final items = _sortedItems
-        .where((c) => widget.taskId == null || c.taskId == widget.taskId)
-        .take(40)
-        .toList();
+    final items = widget.taskId == null
+        ? _latestItems
+        : _itemsByTask[widget.taskId] ?? const <Completion>[];
     if (items.isEmpty) {
       return GlassContainer(
         padding: const EdgeInsets.all(18),
