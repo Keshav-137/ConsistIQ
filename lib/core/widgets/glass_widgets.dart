@@ -201,7 +201,8 @@ class ScreenHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
   final Widget? trailing;
-  const ScreenHeader({super.key, required this.title, this.subtitle, this.trailing});
+  const ScreenHeader(
+      {super.key, required this.title, this.subtitle, this.trailing});
 
   @override
   Widget build(BuildContext context) {
@@ -210,12 +211,16 @@ class ScreenHeader extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 18),
       child: Row(children: [
         Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: g.text)),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title,
+                style: TextStyle(
+                    fontSize: 28, fontWeight: FontWeight.w800, color: g.text)),
             if (subtitle != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text(subtitle!, style: TextStyle(fontSize: 14, color: g.subText)),
+                child: Text(subtitle!,
+                    style: TextStyle(fontSize: 14, color: g.subText)),
               ),
           ]),
         ),
@@ -229,7 +234,8 @@ class GlassIconButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onTap;
   final Color? color;
-  const GlassIconButton({super.key, required this.icon, this.onTap, this.color});
+  const GlassIconButton(
+      {super.key, required this.icon, this.onTap, this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -258,13 +264,16 @@ class SubHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Row(children: [
-        GlassIconButton(icon: Icons.arrow_back_rounded, onTap: () => Navigator.of(context).pop()),
+        GlassIconButton(
+            icon: Icons.arrow_back_rounded,
+            onTap: () => Navigator.of(context).pop()),
         const SizedBox(width: 14),
         Expanded(
           child: Text(title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: g.text)),
+              style: TextStyle(
+                  fontSize: 22, fontWeight: FontWeight.w800, color: g.text)),
         ),
         if (trailing != null) trailing!,
       ]),
@@ -320,20 +329,30 @@ class GlassButton extends StatelessWidget {
           child: Ink(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(18),
-              gradient: filled ? LinearGradient(colors: [c, c.withValues(alpha: 0.72)]) : null,
+              gradient: filled
+                  ? LinearGradient(colors: [c, c.withValues(alpha: 0.72)])
+                  : null,
               color: filled ? null : c.withValues(alpha: 0.14),
-              border: Border.all(color: filled ? Colors.transparent : c.withValues(alpha: 0.45)),
+              border: Border.all(
+                  color:
+                      filled ? Colors.transparent : c.withValues(alpha: 0.45)),
             ),
-            padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 20, vertical: compact ? 10 : 14),
+            padding: EdgeInsets.symmetric(
+                horizontal: compact ? 12 : 20, vertical: compact ? 10 : 14),
             child: Center(
               widthFactor: 1,
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (icon != null) ...[Icon(icon, size: 18, color: fg), const SizedBox(width: 8)],
+                if (icon != null) ...[
+                  Icon(icon, size: 18, color: fg),
+                  const SizedBox(width: 8)
+                ],
                 Flexible(
                   child: Text(label,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          color: fg, fontWeight: FontWeight.w700, fontSize: compact ? 13 : 15)),
+                          color: fg,
+                          fontWeight: FontWeight.w700,
+                          fontSize: compact ? 13 : 15)),
                 ),
               ]),
             ),
@@ -421,10 +440,14 @@ class GlassChip extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           color: selected ? c.withValues(alpha: 0.28) : g.tintBottom,
-          border: Border.all(color: selected ? c : g.border.withValues(alpha: 0.5)),
+          border:
+              Border.all(color: selected ? c : g.border.withValues(alpha: 0.5)),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (icon != null) ...[Icon(icon, size: 16, color: selected ? g.text : g.subText), const SizedBox(width: 6)],
+          if (icon != null) ...[
+            Icon(icon, size: 16, color: selected ? g.text : g.subText),
+            const SizedBox(width: 6)
+          ],
           Text(label,
               style: TextStyle(
                   color: selected ? g.text : g.subText,
@@ -450,11 +473,14 @@ class StreakChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        const Icon(Icons.local_fire_department_rounded, size: 16, color: AppTheme.amber),
+        const Icon(Icons.local_fire_department_rounded,
+            size: 16, color: AppTheme.amber),
         const SizedBox(width: 3),
         Text('$days',
             style: TextStyle(
-                fontSize: 13, fontWeight: FontWeight.w800, color: context.glass.text)),
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: context.glass.text)),
       ]),
     );
   }
@@ -479,15 +505,21 @@ class SwitchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final g = context.glass;
     return Row(children: [
-      if (icon != null) Padding(padding: const EdgeInsets.only(right: 12), child: Icon(icon, color: g.subText)),
+      if (icon != null)
+        Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Icon(icon, color: g.subText)),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: g.text)),
+          Text(title,
+              style: TextStyle(
+                  fontSize: 15, fontWeight: FontWeight.w600, color: g.text)),
           if (subtitle != null)
             Text(subtitle!, style: TextStyle(fontSize: 12.5, color: g.subText)),
         ]),
       ),
-      Switch(value: value, onChanged: onChanged, activeThumbColor: AppTheme.blue),
+      Switch(
+          value: value, onChanged: onChanged, activeThumbColor: AppTheme.blue),
     ]);
   }
 }
@@ -513,7 +545,8 @@ class ProgressRing extends StatelessWidget {
       height: size,
       child: Stack(alignment: Alignment.center, children: [
         SizedBox.expand(
-          child: CircularProgressIndicator(value: 1, strokeWidth: 8, color: g.text.withValues(alpha: 0.1)),
+          child: CircularProgressIndicator(
+              value: 1, strokeWidth: 8, color: g.text.withValues(alpha: 0.1)),
         ),
         SizedBox.expand(
           child: TweenAnimationBuilder<double>(
@@ -530,7 +563,11 @@ class ProgressRing extends StatelessWidget {
           ),
         ),
         if (label != null)
-          Text(label!, style: TextStyle(fontSize: size / 4.2, fontWeight: FontWeight.w800, color: g.text)),
+          Text(label!,
+              style: TextStyle(
+                  fontSize: size / 4.2,
+                  fontWeight: FontWeight.w800,
+                  color: g.text)),
       ]),
     );
   }
@@ -589,26 +626,34 @@ Future<bool> confirmGlass(
           radius: 28,
           blur: 30,
           padding: const EdgeInsets.all(22),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: g.text)),
-            const SizedBox(height: 10),
-            Text(message, style: TextStyle(fontSize: 14.5, color: g.subText)),
-            const SizedBox(height: 20),
-            Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text('Cancel', style: TextStyle(color: g.subText)),
-              ),
-              const SizedBox(width: 8),
-              GlassButton(
-                label: confirm,
-                compact: true,
-                filled: true,
-                color: danger ? AppTheme.red : AppTheme.blue,
-                onTap: () => Navigator.pop(ctx, true),
-              ),
-            ]),
-          ]),
+          child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title,
+                    style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        color: g.text)),
+                const SizedBox(height: 10),
+                Text(message,
+                    style: TextStyle(fontSize: 14.5, color: g.subText)),
+                const SizedBox(height: 20),
+                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: Text('Cancel', style: TextStyle(color: g.subText)),
+                  ),
+                  const SizedBox(width: 8),
+                  GlassButton(
+                    label: confirm,
+                    compact: true,
+                    filled: true,
+                    color: danger ? AppTheme.red : AppTheme.blue,
+                    onTap: () => Navigator.pop(ctx, true),
+                  ),
+                ]),
+              ]),
         ),
       );
     },
@@ -616,7 +661,8 @@ Future<bool> confirmGlass(
   return r ?? false;
 }
 
-Future<String?> promptText(BuildContext context, String title, String initial) async {
+Future<String?> promptText(
+    BuildContext context, String title, String initial) async {
   final c = TextEditingController(text: initial);
   final r = await showDialog<String>(
     context: context,
@@ -631,20 +677,31 @@ Future<String?> promptText(BuildContext context, String title, String initial) a
           radius: 28,
           blur: 30,
           padding: const EdgeInsets.all(22),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: g.text)),
-            const SizedBox(height: 14),
-            GlassField(controller: c, label: 'Text'),
-            const SizedBox(height: 18),
-            Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text('Cancel', style: TextStyle(color: g.subText)),
-              ),
-              const SizedBox(width: 8),
-              GlassButton(label: 'Save', compact: true, filled: true, onTap: () => Navigator.pop(ctx, c.text.trim())),
-            ]),
-          ]),
+          child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title,
+                    style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        color: g.text)),
+                const SizedBox(height: 14),
+                GlassField(controller: c, label: 'Text'),
+                const SizedBox(height: 18),
+                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: Text('Cancel', style: TextStyle(color: g.subText)),
+                  ),
+                  const SizedBox(width: 8),
+                  GlassButton(
+                      label: 'Save',
+                      compact: true,
+                      filled: true,
+                      onTap: () => Navigator.pop(ctx, c.text.trim())),
+                ]),
+              ]),
         ),
       );
     },
