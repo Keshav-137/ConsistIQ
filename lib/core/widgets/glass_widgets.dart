@@ -574,7 +574,7 @@ class ProgressRing extends StatelessWidget {
 }
 
 Future<T?> showGlassSheet<T>(BuildContext context,
-    {required WidgetBuilder builder}) {
+    {double blur = 30, required WidgetBuilder builder}) {
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
@@ -585,7 +585,7 @@ Future<T?> showGlassSheet<T>(BuildContext context,
           12, 0, 12, 12 + MediaQuery.of(ctx).viewInsets.bottom),
       child: GlassContainer(
         radius: 28,
-        blur: 30,
+        blur: blur,
         padding: const EdgeInsets.all(20),
         child: SafeArea(
           top: false,

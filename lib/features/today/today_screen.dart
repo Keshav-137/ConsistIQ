@@ -148,6 +148,7 @@ class _AddFab extends StatelessWidget {
   Future<void> _openAddSheet(BuildContext context) async {
     final kind = await showGlassSheet<TaskKind>(
       context,
+      blur: 8,
       builder: (ctx) {
         final g = ctx.glass;
         Widget opt(TaskKind k, String sub) => Padding(
