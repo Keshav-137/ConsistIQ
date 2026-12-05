@@ -129,13 +129,10 @@ class TodayScreen extends StatelessWidget {
               );
             }
             final o = occs[index - 3];
-            return FadeSlideIn(
+            return Padding(
               key: ValueKey(occKey(o.task.id, o.dateKey, o.slot)),
-              index: index - 3,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: OccurrenceTile(occ: o),
-              ),
+              padding: const EdgeInsets.only(bottom: 12),
+              child: OccurrenceTile(occ: o),
             );
           },
         ),
