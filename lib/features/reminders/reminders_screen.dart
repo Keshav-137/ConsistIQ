@@ -145,28 +145,25 @@ class RemindersScreen extends StatelessWidget {
       ));
     }
 
-    var n = 0;
     for (final it in items) {
       if (it is DateTime) {
         final diff = it.difference(today).inDays;
         children.add(SectionLabel(
             diff == 0 ? 'Today' : (diff == 1 ? 'Tomorrow' : fmtDate(it))));
       } else if (it is Occ) {
-        children.add(FadeSlideIn(
+        children.add(Padding(
           key: ValueKey(occKey(it.task.id, it.dateKey, it.slot)),
-          index: n++,
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: _ReminderRow(occ: it),
-          ),
+          padding: const EdgeInsets.only(bottom: 10),
+          child: _ReminderRow(occ: it),
         ));
       }
     }
 
     return PageShell(
-      child: ListView(
+      child: ListView.builder(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
-        children: children,
+        itemCount: children.length,
+        itemBuilder: (context, index) => children[index],
       ),
     );
   }
