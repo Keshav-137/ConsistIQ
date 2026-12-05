@@ -260,14 +260,11 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
     const dayNames = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     final once = repeat == RepeatMode.once;
 
-    return PageShell(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
-        children: [
-          SubHeader(
+    final sections = <WidgetBuilder>[
+          (context) => SubHeader(
               title: editing ? 'Edit ${kind.label}' : 'New ${kind.label}'),
           if (!editing && kind != TaskKind.study)
-            Padding(
+            (context) => Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final k in [
@@ -289,7 +286,7 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
                   ),
               ]),
             ),
-          GlassField(
+          (context) => GlassField(
             controller: _title,
             label: kind == TaskKind.medicine
                 ? 'Medicine name'
@@ -297,16 +294,17 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
                     ? 'Who / what are you meeting?'
                     : 'Title'),
           ),
-          const SizedBox(height: 12),
+          (context) => const SizedBox(height: 12),
           if (kind == TaskKind.medicine) ...[
-            GlassField(controller: _dose, label: 'Dose (e.g. 1 tablet, 5 ml)'),
-            const SizedBox(height: 12),
+            (context) =>
+                GlassField(controller: _dose, label: 'Dose (e.g. 1 tablet, 5 ml)'),
+            (context) => const SizedBox(height: 12),
           ],
-          GlassField(
+          (context) => GlassField(
               controller: _notes, label: 'Notes (optional)', maxLines: 3),
-          const SizedBox(height: 16),
+          (context) => const SizedBox(height: 16),
           if (kind == TaskKind.task)
-            _section(
+            (context) => _section(
               'When do you want to do it?',
               _chips<TaskTiming>(
                 TaskTiming.values,
@@ -324,7 +322,7 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
                 },
               ),
             ),
-          _section(
+          (context) => _section(
             kind == TaskKind.task
                 ? (timing == TaskTiming.completeBy
                     ? 'Deadline time'
@@ -385,7 +383,7 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
             ]),
           ),
           if (kind != TaskKind.task)
-            _section(
+            (context) => _section(
               'Repeat',
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 _chips<RepeatMode>(
@@ -458,7 +456,7 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
                 ],
               ]),
             ),
-          _section(
+          (context) => _section(
             once ? 'Date' : 'Starts and duration',
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (once)
@@ -512,7 +510,7 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
               ],
             ]),
           ),
-          _section(
+          (context) => _section(
             'Reminders',
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SwitchRow(
@@ -565,14 +563,14 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
               ],
             ]),
           ),
-          GlassButton(
+          (context) => GlassButton(
               label: editing ? 'Save changes' : 'Create',
               icon: Icons.check_rounded,
               filled: true,
               onTap: _save),
           if (editing) ...[
-            const SizedBox(height: 12),
-            GlassButton(
+            (context) => const SizedBox(height: 12),
+            (context) => GlassButton(
               label: 'Delete',
               icon: Icons.delete_outline_rounded,
               color: AppTheme.red,
@@ -591,7 +589,13 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
               },
             ),
           ],
-        ],
+        ];
+
+    return PageShell(
+      child: ListView.builder(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
+        itemCount: sections.length,
+        itemBuilder: (context, index) => sections[index](context),
       ),
     );
   }
