@@ -221,18 +221,32 @@ class _Detail extends StatelessWidget {
   }
 }
 
-class _Log extends StatelessWidget {
+class _Log extends StatefulWidget {
   final String? taskId;
   const _Log({this.taskId});
+
+  @override
+  State<_Log> createState() => _LogState();
+}
+
+class _LogState extends State<_Log> {
+  List<Completion> _sortedItems = [];
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sortedItems = context.read<AppState>().comps.values.toList()
+      ..sort((a, b) => b.ts.compareTo(a.ts));
+  }
 
   @override
   Widget build(BuildContext context) {
     final st = context.watch<AppState>();
     final g = context.glass;
-    final items = st.comps.values
-        .where((c) => taskId == null || c.taskId == taskId)
-        .toList()
-      ..sort((a, b) => b.ts.compareTo(a.ts));
+    final items = _sortedItems
+        .where((c) => widget.taskId == null || c.taskId == widget.taskId)
+        .take(40)
+        .toList();
     if (items.isEmpty) {
       return GlassContainer(
         padding: const EdgeInsets.all(18),
@@ -243,7 +257,7 @@ class _Log extends StatelessWidget {
     return GlassContainer(
       padding: const EdgeInsets.all(14),
       child: Column(children: [
-        for (final c in items.take(40))
+        for (final c in items)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Row(children: [
