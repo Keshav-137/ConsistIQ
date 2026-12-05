@@ -350,6 +350,7 @@ class GlassField extends StatelessWidget {
   final String? hint;
   final int maxLines;
   final TextInputType? keyboardType;
+  final TextCapitalization textCapitalization;
   final bool obscure;
   final ValueChanged<String>? onChanged;
   const GlassField({
@@ -359,6 +360,7 @@ class GlassField extends StatelessWidget {
     this.hint,
     this.maxLines = 1,
     this.keyboardType,
+    this.textCapitalization = TextCapitalization.none,
     this.obscure = false,
     this.onChanged,
   });
@@ -375,6 +377,7 @@ class GlassField extends StatelessWidget {
         maxLines: obscure ? 1 : maxLines,
         minLines: 1,
         keyboardType: keyboardType,
+        textCapitalization: textCapitalization,
         obscureText: obscure,
         onChanged: onChanged,
         cursorColor: AppTheme.blue,

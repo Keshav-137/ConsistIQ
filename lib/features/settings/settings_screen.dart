@@ -117,6 +117,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               controller: _name,
               label: 'Your name (optional)',
               keyboardType: TextInputType.name,
+              textCapitalization: TextCapitalization.words,
             ),
             const SizedBox(height: 10),
             GlassButton(

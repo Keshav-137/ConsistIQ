@@ -100,6 +100,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       label: 'Your name (optional)',
                       hint: 'e.g. Alex',
                       keyboardType: TextInputType.name,
+                      textCapitalization: TextCapitalization.words,
                     ),
                     const SizedBox(height: 18),
                     SizedBox(
