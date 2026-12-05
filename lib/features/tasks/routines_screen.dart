@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -111,7 +110,6 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
 
     return SafeArea(
       child: ListView.builder(
-        scrollCacheExtent: ScrollCacheExtent.pixels(500),
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 150),
         itemCount: header.length + (list.isEmpty ? 1 : list.length),
         itemBuilder: (context, i) {
@@ -126,13 +124,10 @@ class _RoutinesScreenState extends State<RoutinesScreen> {
             );
           }
           final t = list[i - header.length];
-          return FadeSlideIn(
+          return Padding(
             key: ValueKey(t.id),
-            index: i - header.length,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: _TaskCard(task: t),
-            ),
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _TaskCard(task: t),
           );
         },
       ),
