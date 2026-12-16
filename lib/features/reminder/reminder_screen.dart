@@ -127,7 +127,7 @@ class _ReminderScreenState extends State<ReminderScreen> {
                   selected: false,
                   onTap: () async {
                     await st.snooze(t, p.dateKey, p.slot, m);
-                    if (!mounted) return;
+                    if (!context.mounted) return;
                     toast(context, 'I will remind you in $m min');
                     _close();
                   },
@@ -149,7 +149,7 @@ class _ReminderScreenState extends State<ReminderScreen> {
                 var when = DateTime(n.year, n.month, n.day, tp.hour, tp.minute);
                 if (!when.isAfter(n)) when = when.add(const Duration(days: 1));
                 await st.snooze(t, p.dateKey, p.slot, 0, until: when);
-                if (!mounted) return;
+                if (!context.mounted) return;
                 toast(context, 'Reminder set for ${fmtHm(tp.hour, tp.minute)}');
                 _close();
               },
