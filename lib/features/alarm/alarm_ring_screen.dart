@@ -29,6 +29,7 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
   Timer? _buzz;
   bool _busy = false;
   bool _allowPop = false;
+  bool _scrolling = false;
 
   @override
   void initState() {
@@ -65,6 +66,22 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
     }
   }
 
+  bool _onScrollNotification(ScrollNotification notification) {
+    if (notification.depth != 0 || notification.metrics.axis != Axis.vertical) {
+      return false;
+    }
+
+    final scrolling = notification is ScrollStartNotification
+        ? true
+        : notification is ScrollEndNotification
+            ? false
+            : null;
+    if (scrolling != null && scrolling != _scrolling) {
+      setState(() => _scrolling = scrolling);
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final st = context.watch<AppState>();
@@ -98,30 +115,36 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
     return PopScope<void>(
       canPop: comp != null || _allowPop,
       child: Scaffold(
-        body: GlassBackground(
-          child: Stack(children: [
-            Positioned.fill(
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: const Alignment(0, -0.35),
-                      radius: 1.0,
-                      colors: [
-                        AppTheme.red.withValues(alpha: 0.28),
-                        Colors.transparent
-                      ],
+        // Pause decorative animation frames while the user is scrolling.
+        body: TickerMode(
+          enabled: !_scrolling,
+          child: GlassBackground(
+            child: Stack(children: [
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        center: const Alignment(0, -0.35),
+                        radius: 1.0,
+                        colors: [
+                          AppTheme.red.withValues(alpha: 0.28),
+                          Colors.transparent
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            SafeArea(
-              child: Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Container(
+              SafeArea(
+                child: Center(
+                  child: RepaintBoundary(
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: _onScrollNotification,
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                          Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 6),
                       decoration: BoxDecoration(
@@ -141,10 +164,10 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
                                 fontSize: 12)),
                       ]),
                     ),
-                    const SizedBox(height: 14),
-                    const _LiveClock(),
-                    const SizedBox(height: 6),
-                    PulsingRings(
+                          const SizedBox(height: 14),
+                          const _LiveClock(),
+                          const SizedBox(height: 6),
+                          PulsingRings(
                       color: AppTheme.red,
                       size: 240,
                       child: GlassContainer(
@@ -157,15 +180,15 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
                         child: Icon(t.kind.icon, size: 56, color: color),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(t.title,
+                          const SizedBox(height: 8),
+                          Text(t.title,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                             fontSize: 28,
                             fontWeight: FontWeight.w800,
                             color: g.text)),
-                    const SizedBox(height: 6),
-                    Text(
+                          const SizedBox(height: 6),
+                          Text(
                       [
                         'Due ${fmtHm(tt.hour, tt.minute)}',
                         if (tt.label.isNotEmpty && t.times.length > 1) tt.label,
@@ -174,7 +197,7 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 15, color: g.subText),
                     ),
-                    if (t.notes.isNotEmpty) ...[
+                          if (t.notes.isNotEmpty) ...[
                       const SizedBox(height: 6),
                       Text(t.notes,
                           textAlign: TextAlign.center,
@@ -182,8 +205,8 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(color: g.subText)),
                     ],
-                    const SizedBox(height: 26),
-                    if (comp != null) ...[
+                          const SizedBox(height: 26),
+                          if (comp != null) ...[
                       Icon(
                           comp.status == 'done'
                               ? Icons.check_circle_rounded
@@ -203,7 +226,7 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
                       GlassButton(
                           label: 'Close',
                           onTap: () => Navigator.of(context).pop()),
-                    ] else ...[
+                          ] else ...[
                       SizedBox(
                         width: double.infinity,
                         child: GlassButton(
@@ -257,12 +280,15 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
                                 color: AppTheme.red,
                                 fontWeight: FontWeight.w700)),
                       ),
-                    ],
-                  ]),
+                          ],
+                        ]),
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ]),
+            ]),
+          ),
         ),
       ),
     );
