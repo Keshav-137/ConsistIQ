@@ -56,9 +56,10 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
       debugPrint('Alarm action failed: $e');
-      if (mounted)
+      if (mounted) {
         toast(
             context, 'Could not update this task. The alarm is still active.');
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
