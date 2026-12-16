@@ -28,6 +28,7 @@ class AlarmRingScreen extends StatefulWidget {
 class _AlarmRingScreenState extends State<AlarmRingScreen> {
   Timer? _buzz;
   bool _busy = false;
+  bool _allowPop = false;
 
   @override
   void initState() {
@@ -41,10 +42,6 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
   @override
   void dispose() {
     _buzz?.cancel();
-    // Stop the ringing notification when this screen goes away.
-    unawaited(NotificationService.instance
-        .silence(widget.payload)
-        .catchError((Object e) => debugPrint('silence failed: $e')));
     super.dispose();
   }
 
@@ -53,10 +50,18 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
     setState(() => _busy = true);
     try {
       await action();
+      if (!mounted) return;
+      setState(() => _allowPop = true);
+      await WidgetsBinding.instance.endOfFrame;
+      if (mounted) Navigator.of(context).pop();
     } catch (e) {
       debugPrint('Alarm action failed: $e');
+      if (mounted)
+        toast(
+            context, 'Could not update this task. The alarm is still active.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-    if (mounted) Navigator.of(context).pop();
   }
 
   @override
@@ -89,168 +94,175 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
     final color = t.kind.color;
     final snoozeOptions = <int>{5, t.snoozeMinutes, 15}.toList()..sort();
 
-    return Scaffold(
-      body: GlassBackground(
-        child: Stack(children: [
-          Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(0, -0.35),
-                    radius: 1.0,
-                    colors: [
-                      AppTheme.red.withValues(alpha: 0.28),
-                      Colors.transparent
-                    ],
+    return PopScope<void>(
+      canPop: comp != null || _allowPop,
+      child: Scaffold(
+        body: GlassBackground(
+          child: Stack(children: [
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(0, -0.35),
+                      radius: 1.0,
+                      colors: [
+                        AppTheme.red.withValues(alpha: 0.28),
+                        Colors.transparent
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: AppTheme.red.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(20),
+            SafeArea(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: AppTheme.red.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child:
+                          Row(mainAxisSize: MainAxisSize.min, children: const [
+                        Icon(Icons.alarm_on_rounded,
+                            size: 16, color: AppTheme.red),
+                        SizedBox(width: 6),
+                        Text('ALARM',
+                            style: TextStyle(
+                                color: AppTheme.red,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.6,
+                                fontSize: 12)),
+                      ]),
                     ),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: const [
-                      Icon(Icons.alarm_on_rounded,
-                          size: 16, color: AppTheme.red),
-                      SizedBox(width: 6),
-                      Text('ALARM',
-                          style: TextStyle(
-                              color: AppTheme.red,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1.6,
-                              fontSize: 12)),
-                    ]),
-                  ),
-                  const SizedBox(height: 14),
-                  const _LiveClock(),
-                  const SizedBox(height: 6),
-                  PulsingRings(
-                    color: AppTheme.red,
-                    size: 240,
-                    child: GlassContainer(
-                      width: 116,
-                      height: 116,
-                      radius: 38,
-                      blur: 0,
-                      glowColor: color,
-                      glowOpacity: 0.5,
-                      child: Icon(t.kind.icon, size: 56, color: color),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(t.title,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w800,
-                          color: g.text)),
-                  const SizedBox(height: 6),
-                  Text(
-                    [
-                      'Due ${fmtHm(tt.hour, tt.minute)}',
-                      if (tt.label.isNotEmpty && t.times.length > 1) tt.label,
-                      if (t.dose.isNotEmpty) t.dose,
-                    ].join('  |  '),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 15, color: g.subText),
-                  ),
-                  if (t.notes.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text(t.notes,
-                        textAlign: TextAlign.center,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: g.subText)),
-                  ],
-                  const SizedBox(height: 26),
-                  if (comp != null) ...[
-                    Icon(
-                        comp.status == 'done'
-                            ? Icons.check_circle_rounded
-                            : Icons.block_rounded,
-                        size: 44,
-                        color:
-                            comp.status == 'done' ? AppTheme.green : g.subText),
-                    const SizedBox(height: 8),
-                    Text(
-                        comp.status == 'done'
-                            ? 'Already done'
-                            : 'Already skipped',
-                        style: TextStyle(
-                            fontWeight: FontWeight.w700, color: g.text)),
                     const SizedBox(height: 14),
-                    GlassButton(
-                        label: 'Close',
-                        onTap: () => Navigator.of(context).pop()),
-                  ] else ...[
-                    SizedBox(
-                      width: double.infinity,
-                      child: GlassButton(
-                        label: med ? 'I took it' : 'Done',
-                        icon: Icons.check_rounded,
-                        filled: true,
-                        color: AppTheme.green,
-                        onTap: _busy
-                            ? null
-                            : () => _run(() => st.complete(t, p.dateKey, p.slot,
-                                source: 'notification')),
+                    const _LiveClock(),
+                    const SizedBox(height: 6),
+                    PulsingRings(
+                      color: AppTheme.red,
+                      size: 240,
+                      child: GlassContainer(
+                        width: 116,
+                        height: 116,
+                        radius: 38,
+                        blur: 0,
+                        glowColor: color,
+                        glowOpacity: 0.5,
+                        child: Icon(t.kind.icon, size: 56, color: color),
                       ),
                     ),
-                    const SizedBox(height: 14),
-                    Row(children: [
-                      for (var i = 0; i < snoozeOptions.length; i++) ...[
-                        if (i > 0) const SizedBox(width: 8),
-                        Expanded(
-                          child: GlassButton(
-                            label: 'Snooze ${snoozeOptions[i]}m',
-                            icon: Icons.snooze_rounded,
-                            compact: true,
-                            onTap: _busy
-                                ? null
-                                : () => _run(() => st.snooze(
-                                    t, p.dateKey, p.slot, snoozeOptions[i])),
-                          ),
-                        ),
-                      ],
-                    ]),
-                    const SizedBox(height: 10),
-                    TextButton(
-                      onPressed: _busy
-                          ? null
-                          : () async {
-                              final ok = await confirmGlass(
-                                context,
-                                'Skip this one?',
-                                'Skipping counts as missed for your streak.',
-                                confirm: 'Skip',
-                                danger: true,
-                              );
-                              if (ok) {
-                                await _run(() => st.skip(t, p.dateKey, p.slot));
-                              }
-                            },
-                      child: Text(med ? 'Skip this dose' : 'Skip',
-                          style: const TextStyle(
-                              color: AppTheme.red,
-                              fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 8),
+                    Text(t.title,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
+                            color: g.text)),
+                    const SizedBox(height: 6),
+                    Text(
+                      [
+                        'Due ${fmtHm(tt.hour, tt.minute)}',
+                        if (tt.label.isNotEmpty && t.times.length > 1) tt.label,
+                        if (t.dose.isNotEmpty) t.dose,
+                      ].join('  |  '),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 15, color: g.subText),
                     ),
-                  ],
-                ]),
+                    if (t.notes.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(t.notes,
+                          textAlign: TextAlign.center,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: g.subText)),
+                    ],
+                    const SizedBox(height: 26),
+                    if (comp != null) ...[
+                      Icon(
+                          comp.status == 'done'
+                              ? Icons.check_circle_rounded
+                              : Icons.block_rounded,
+                          size: 44,
+                          color: comp.status == 'done'
+                              ? AppTheme.green
+                              : g.subText),
+                      const SizedBox(height: 8),
+                      Text(
+                          comp.status == 'done'
+                              ? 'Already done'
+                              : 'Already skipped',
+                          style: TextStyle(
+                              fontWeight: FontWeight.w700, color: g.text)),
+                      const SizedBox(height: 14),
+                      GlassButton(
+                          label: 'Close',
+                          onTap: () => Navigator.of(context).pop()),
+                    ] else ...[
+                      SizedBox(
+                        width: double.infinity,
+                        child: GlassButton(
+                          label: med ? 'I took it' : 'Done',
+                          icon: Icons.check_rounded,
+                          filled: true,
+                          color: AppTheme.green,
+                          onTap: _busy
+                              ? null
+                              : () => _run(() => st.complete(
+                                  t, p.dateKey, p.slot,
+                                  source: 'notification')),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Row(children: [
+                        for (var i = 0; i < snoozeOptions.length; i++) ...[
+                          if (i > 0) const SizedBox(width: 8),
+                          Expanded(
+                            child: GlassButton(
+                              label: 'Snooze ${snoozeOptions[i]}m',
+                              icon: Icons.snooze_rounded,
+                              compact: true,
+                              onTap: _busy
+                                  ? null
+                                  : () => _run(() => st.snooze(
+                                      t, p.dateKey, p.slot, snoozeOptions[i])),
+                            ),
+                          ),
+                        ],
+                      ]),
+                      const SizedBox(height: 10),
+                      TextButton(
+                        onPressed: _busy
+                            ? null
+                            : () async {
+                                final ok = await confirmGlass(
+                                  context,
+                                  'Skip this one?',
+                                  'Skipping counts as missed for your streak.',
+                                  confirm: 'Skip',
+                                  danger: true,
+                                );
+                                if (ok) {
+                                  await _run(
+                                      () => st.skip(t, p.dateKey, p.slot));
+                                }
+                              },
+                        child: Text(med ? 'Skip this dose' : 'Skip',
+                            style: const TextStyle(
+                                color: AppTheme.red,
+                                fontWeight: FontWeight.w700)),
+                      ),
+                    ],
+                  ]),
+                ),
               ),
             ),
-          ),
-        ]),
+          ]),
+        ),
       ),
     );
   }
