@@ -38,11 +38,30 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
     _buzz = Timer.periodic(const Duration(milliseconds: 1500), (_) {
       HapticFeedback.heavyImpact();
     });
+    unawaited(_startAlarmSound());
+  }
+
+  Future<void> _startAlarmSound() async {
+    try {
+      await NotificationService.instance.silence(widget.payload);
+      if (!mounted) return;
+      await NotificationService.instance.startAlarmSound(
+        soundUri: context.read<AppState>().settings.alarmSoundUri,
+      );
+    } catch (e) {
+      debugPrint('Alarm sound failed: $e');
+      if (mounted) {
+        toast(context, 'Could not play alarm sound. Check your alarm settings.');
+      }
+    }
   }
 
   @override
   void dispose() {
     _buzz?.cancel();
+    unawaited(NotificationService.instance.stopAlarmSound().catchError((e) {
+      debugPrint('Could not stop alarm sound: $e');
+    }));
     super.dispose();
   }
 
@@ -207,80 +226,23 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
                     ],
                           const SizedBox(height: 26),
                           if (comp != null) ...[
-                      Icon(
-                          comp.status == 'done'
-                              ? Icons.check_circle_rounded
-                              : Icons.block_rounded,
-                          size: 44,
-                          color: comp.status == 'done'
-                              ? AppTheme.green
-                              : g.subText),
-                      const SizedBox(height: 8),
-                      Text(
-                          comp.status == 'done'
-                              ? 'Already done'
-                              : 'Already skipped',
-                          style: TextStyle(
-                              fontWeight: FontWeight.w700, color: g.text)),
-                      const SizedBox(height: 14),
-                      GlassButton(
-                          label: 'Close',
-                          onTap: () => Navigator.of(context).pop()),
-                          ] else ...[
-                      SizedBox(
-                        width: double.infinity,
-                        child: GlassButton(
-                          label: med ? 'I took it' : 'Done',
-                          icon: Icons.check_rounded,
-                          filled: true,
-                          color: AppTheme.green,
-                          onTap: _busy
-                              ? null
-                              : () => _run(() => st.complete(
-                                  t, p.dateKey, p.slot,
-                                  source: 'notification')),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      Row(children: [
-                        for (var i = 0; i < snoozeOptions.length; i++) ...[
-                          if (i > 0) const SizedBox(width: 8),
-                          Expanded(
-                            child: GlassButton(
-                              label: 'Snooze ${snoozeOptions[i]}m',
-                              icon: Icons.snooze_rounded,
-                              compact: true,
-                              onTap: _busy
-                                  ? null
-                                  : () => _run(() => st.snooze(
-                                      t, p.dateKey, p.slot, snoozeOptions[i])),
+                            Icon(
+                              comp.status == 'done'
+                                  ? Icons.check_circle_rounded
+                                  : Icons.block_rounded,
+                              size: 44,
+                              color: comp.status == 'done'
+                                  ? AppTheme.green
+                                  : g.subText,
                             ),
-                          ),
-                        ],
-                      ]),
-                      const SizedBox(height: 10),
-                      TextButton(
-                        onPressed: _busy
-                            ? null
-                            : () async {
-                                final ok = await confirmGlass(
-                                  context,
-                                  'Skip this one?',
-                                  'Skipping counts as missed for your streak.',
-                                  confirm: 'Skip',
-                                  danger: true,
-                                );
-                                if (ok) {
-                                  await _run(
-                                      () => st.skip(t, p.dateKey, p.slot));
-                                }
-                              },
-                        child: Text(med ? 'Skip this dose' : 'Skip',
-                            style: const TextStyle(
-                                color: AppTheme.red,
-                                fontWeight: FontWeight.w700)),
-                      ),
-                          ],
+                            const SizedBox(height: 8),
+                            Text(
+                              comp.status == 'done'
+                                  ? 'Already done'
+                                  : 'Already skipped',
+                              style: TextStyle(
+                                  fontWeight: FontWeight.w700, color: g.text),
+                            ),
                         ]),
                       ),
                     ),
@@ -288,6 +250,85 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
                 ),
               ),
             ]),
+          ),
+        ),
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
+            child: comp != null
+                ? SizedBox(
+                    width: double.infinity,
+                    child: GlassButton(
+                      label: 'Close',
+                      onTap: () => Navigator.of(context).pop(),
+                    ),
+                  )
+                : Column(mainAxisSize: MainAxisSize.min, children: [
+                    SizedBox(
+                      width: double.infinity,
+                      child: GlassButton(
+                        label: med ? 'I took it' : 'Done',
+                        icon: Icons.check_rounded,
+                        filled: true,
+                        color: AppTheme.green,
+                        onTap: _busy
+                            ? null
+                            : () => _run(() => st.complete(
+                                  t,
+                                  p.dateKey,
+                                  p.slot,
+                                  source: 'notification',
+                                )),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final minutes in snoozeOptions)
+                          SizedBox(
+                            width: 140,
+                            child: GlassButton(
+                              label: 'Snooze ${minutes}m',
+                              icon: Icons.snooze_rounded,
+                              compact: true,
+                              onTap: _busy
+                                  ? null
+                                  : () => _run(() => st.snooze(
+                                        t,
+                                        p.dateKey,
+                                        p.slot,
+                                        minutes,
+                                      )),
+                            ),
+                          ),
+                      ],
+                    ),
+                    TextButton(
+                      onPressed: _busy
+                          ? null
+                          : () async {
+                              final ok = await confirmGlass(
+                                context,
+                                'Skip this one?',
+                                'Skipping counts as missed for your streak.',
+                                confirm: 'Skip',
+                                danger: true,
+                              );
+                              if (ok) {
+                                await _run(
+                                    () => st.skip(t, p.dateKey, p.slot));
+                              }
+                            },
+                      child: Text(med ? 'Skip this dose' : 'Skip',
+                          style: const TextStyle(
+                              color: AppTheme.red,
+                              fontWeight: FontWeight.w700)),
+                    ),
+                  ]),
           ),
         ),
       ),

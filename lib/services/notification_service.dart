@@ -209,6 +209,15 @@ class NotificationService {
         {'currentUri': currentUri},
       );
 
+  Future<void> startAlarmSound({required String soundUri}) async =>
+      _alarmChannel.invokeMethod<void>(
+        'startAlarmSound',
+        {'soundUri': soundUri},
+      );
+
+  Future<void> stopAlarmSound() async =>
+      _alarmChannel.invokeMethod<void>('stopAlarmSound');
+
   /// Rebuilds every upcoming reminder from scratch. Completed occurrences get
   /// no reminders; active snoozes are preserved.
   Future<void> rescheduleAll(
