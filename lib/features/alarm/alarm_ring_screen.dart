@@ -51,7 +51,8 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
     } catch (e) {
       debugPrint('Alarm sound failed: $e');
       if (mounted) {
-        toast(context, 'Could not play alarm sound. Check your alarm settings.');
+        toast(
+            context, 'Could not play alarm sound. Check your alarm settings.');
       }
     }
   }
@@ -162,68 +163,71 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
                       onNotification: _onScrollNotification,
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
-                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        child:
+                            Column(mainAxisSize: MainAxisSize.min, children: [
                           Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: AppTheme.red.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child:
-                          Row(mainAxisSize: MainAxisSize.min, children: const [
-                        Icon(Icons.alarm_on_rounded,
-                            size: 16, color: AppTheme.red),
-                        SizedBox(width: 6),
-                        Text('ALARM',
-                            style: TextStyle(
-                                color: AppTheme.red,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1.6,
-                                fontSize: 12)),
-                      ]),
-                    ),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: AppTheme.red.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: const [
+                                  Icon(Icons.alarm_on_rounded,
+                                      size: 16, color: AppTheme.red),
+                                  SizedBox(width: 6),
+                                  Text('ALARM',
+                                      style: TextStyle(
+                                          color: AppTheme.red,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: 1.6,
+                                          fontSize: 12)),
+                                ]),
+                          ),
                           const SizedBox(height: 14),
                           const _LiveClock(),
                           const SizedBox(height: 6),
                           PulsingRings(
-                      color: AppTheme.red,
-                      size: 240,
-                      child: GlassContainer(
-                        width: 116,
-                        height: 116,
-                        radius: 38,
-                        blur: 0,
-                        glowColor: color,
-                        glowOpacity: 0.5,
-                        child: Icon(t.kind.icon, size: 56, color: color),
-                      ),
-                    ),
+                            color: AppTheme.red,
+                            size: 240,
+                            child: GlassContainer(
+                              width: 116,
+                              height: 116,
+                              radius: 38,
+                              blur: 0,
+                              glowColor: color,
+                              glowOpacity: 0.5,
+                              child: Icon(t.kind.icon, size: 56, color: color),
+                            ),
+                          ),
                           const SizedBox(height: 8),
                           Text(t.title,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w800,
-                            color: g.text)),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w800,
+                                  color: g.text)),
                           const SizedBox(height: 6),
                           Text(
-                      [
-                        'Due ${fmtHm(tt.hour, tt.minute)}',
-                        if (tt.label.isNotEmpty && t.times.length > 1) tt.label,
-                        if (t.dose.isNotEmpty) t.dose,
-                      ].join('  |  '),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 15, color: g.subText),
-                    ),
+                            [
+                              'Due ${fmtHm(tt.hour, tt.minute)}',
+                              if (tt.label.isNotEmpty && t.times.length > 1)
+                                tt.label,
+                              if (t.dose.isNotEmpty) t.dose,
+                            ].join('  |  '),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 15, color: g.subText),
+                          ),
                           if (t.notes.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Text(t.notes,
-                          textAlign: TextAlign.center,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: g.subText)),
-                    ],
+                            const SizedBox(height: 6),
+                            Text(t.notes,
+                                textAlign: TextAlign.center,
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: g.subText)),
+                          ],
                           const SizedBox(height: 26),
                           if (comp != null) ...[
                             Icon(
@@ -243,6 +247,7 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
                               style: TextStyle(
                                   fontWeight: FontWeight.w700, color: g.text),
                             ),
+                          ],
                         ]),
                       ),
                     ),
@@ -319,8 +324,7 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
                                 danger: true,
                               );
                               if (ok) {
-                                await _run(
-                                    () => st.skip(t, p.dateKey, p.slot));
+                                await _run(() => st.skip(t, p.dateKey, p.slot));
                               }
                             },
                       child: Text(med ? 'Skip this dose' : 'Skip',
