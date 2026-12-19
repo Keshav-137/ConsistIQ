@@ -44,7 +44,11 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
   Future<void> _startAlarmSound() async {
     try {
       await NotificationService.instance.silence(widget.payload);
-      if (!mounted) return;
+    } catch (e) {
+      debugPrint('Could not silence alarm notification: $e');
+    }
+    if (!mounted) return;
+    try {
       await NotificationService.instance.startAlarmSound(
         soundUri: context.read<AppState>().settings.alarmSoundUri,
       );
