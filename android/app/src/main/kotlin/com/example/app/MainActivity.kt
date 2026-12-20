@@ -4,6 +4,8 @@ import android.app.AppOpsManager
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Process
@@ -14,6 +16,8 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterFragmentActivity() {
     private var pendingRingtoneResult: MethodChannel.Result? = null
+    private var alarmPlayer: MediaPlayer? = null
+    private var pendingAlarmStart: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -92,12 +96,87 @@ class MainActivity : FlutterFragmentActivity() {
             flutterEngine.dartExecutor.binaryMessenger,
             "consistiq/alarms"
         ).setMethodCallHandler { call, result ->
-            if (call.method == "pickAlarmSound") {
-                pickAlarmSound(call.argument<String>("currentUri"), result)
-            } else {
-                result.notImplemented()
+            when (call.method) {
+                "pickAlarmSound" ->
+                    pickAlarmSound(call.argument<String>("currentUri"), result)
+                "startAlarmSound" ->
+                    startAlarmSound(call.argument<String>("soundUri"), result)
+                "stopAlarmSound" -> {
+                    stopAlarmSound()
+                    result.success(null)
+                }
+                else -> result.notImplemented()
             }
         }
+    }
+
+    private fun startAlarmSound(soundUri: String?, result: MethodChannel.Result) {
+        stopAlarmSound()
+        val uri = soundUri?.takeIf { it.isNotBlank() }?.let(Uri::parse)
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        if (uri == null) {
+            result.error("alarm_sound_unavailable", "No alarm ringtone is available.", null)
+            return
+        }
+
+        val player = MediaPlayer()
+        try {
+            player.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            player.isLooping = true
+            player.setDataSource(this, uri)
+            alarmPlayer = player
+            pendingAlarmStart = result
+            player.setOnPreparedListener {
+                if (alarmPlayer !== it) {
+                    it.release()
+                    return@setOnPreparedListener
+                }
+                it.start()
+                pendingAlarmStart = null
+                result.success(null)
+            }
+            player.setOnErrorListener { mediaPlayer, what, extra ->
+                if (alarmPlayer === mediaPlayer) {
+                    alarmPlayer = null
+                    val pending = pendingAlarmStart
+                    pendingAlarmStart = null
+                    pending?.error(
+                        "alarm_sound_failed",
+                        "Could not play the selected alarm ringtone.",
+                        "$what/$extra"
+                    )
+                    mediaPlayer.release()
+                }
+                true
+            }
+            player.prepareAsync()
+        } catch (e: Exception) {
+            alarmPlayer = null
+            pendingAlarmStart = null
+            player.release()
+            result.error(
+                "alarm_sound_failed",
+                "Could not play the selected alarm ringtone.",
+                e.message
+            )
+        }
+    }
+
+    private fun stopAlarmSound() {
+        pendingAlarmStart?.error(
+            "alarm_sound_stopped",
+            "Alarm sound stopped before playback started.",
+            null
+        )
+        pendingAlarmStart = null
+        alarmPlayer?.release()
+        alarmPlayer = null
     }
 
     @Suppress("DEPRECATION")
