@@ -10,8 +10,6 @@ import '../../core/widgets/glass_widgets.dart';
 import '../../data/models/task_item.dart';
 import '../../state/app_state.dart';
 
-/// Reads events from the phone's calendars (this includes Google Calendar
-/// when your Google account is synced) and turns picked ones into reminders.
 class CalendarImportScreen extends StatefulWidget {
   const CalendarImportScreen({super.key});
 
