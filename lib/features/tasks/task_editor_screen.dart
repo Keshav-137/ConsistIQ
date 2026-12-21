@@ -288,6 +288,7 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
             ),
       (context) => GlassField(
             controller: _title,
+            textCapitalization: TextCapitalization.sentences,
             label: kind == TaskKind.medicine
                 ? 'Medicine name'
                 : (kind == TaskKind.meeting
@@ -296,12 +297,17 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
           ),
       (context) => const SizedBox(height: 12),
       if (kind == TaskKind.medicine) ...[
-        (context) =>
-            GlassField(controller: _dose, label: 'Dose (e.g. 1 tablet, 5 ml)'),
+        (context) => GlassField(
+            controller: _dose,
+            label: 'Dose (e.g. 1 tablet, 5 ml)',
+            textCapitalization: TextCapitalization.sentences),
         (context) => const SizedBox(height: 12),
       ],
       (context) => GlassField(
-          controller: _notes, label: 'Notes (optional)', maxLines: 3),
+          controller: _notes,
+          label: 'Notes (optional)',
+          maxLines: 3,
+          textCapitalization: TextCapitalization.sentences),
       (context) => const SizedBox(height: 16),
       if (kind == TaskKind.task)
         (context) => _section(
@@ -337,7 +343,11 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
                       child: GestureDetector(
                         onTap: () async {
                           final s = await promptText(
-                              context, 'Label', times[i].label);
+                            context,
+                            'Label',
+                            times[i].label,
+                            textCapitalization: TextCapitalization.sentences,
+                          );
                           if (s != null) setState(() => times[i].label = s);
                         },
                         child: Text(

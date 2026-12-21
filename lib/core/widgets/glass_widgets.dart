@@ -662,7 +662,11 @@ Future<bool> confirmGlass(
 }
 
 Future<String?> promptText(
-    BuildContext context, String title, String initial) async {
+  BuildContext context,
+  String title,
+  String initial, {
+  TextCapitalization textCapitalization = TextCapitalization.none,
+}) async {
   final c = TextEditingController(text: initial);
   final r = await showDialog<String>(
     context: context,
@@ -687,7 +691,11 @@ Future<String?> promptText(
                         fontWeight: FontWeight.w800,
                         color: g.text)),
                 const SizedBox(height: 14),
-                GlassField(controller: c, label: 'Text'),
+                GlassField(
+                  controller: c,
+                  label: 'Text',
+                  textCapitalization: textCapitalization,
+                ),
                 const SizedBox(height: 18),
                 Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                   TextButton(
