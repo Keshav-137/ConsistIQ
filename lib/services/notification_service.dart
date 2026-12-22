@@ -69,6 +69,8 @@ class NotificationService {
   NotificationService._();
   static final NotificationService instance = NotificationService._();
   static const MethodChannel _alarmChannel = MethodChannel('consistiq/alarms');
+  static const String _defaultAlarmSoundUri =
+      'content://settings/system/alarm_alert';
 
   static const int windowDays = 10;
   static const int maxScheduled = 400;
@@ -138,8 +140,7 @@ class NotificationService {
       await a.requestExactAlarmsPermission();
       exact = await a.canScheduleExactNotifications() ?? false;
     }
-    final fullScreen =
-        await a.requestFullScreenIntentPermission() ?? false;
+    final fullScreen = await a.requestFullScreenIntentPermission() ?? false;
     return exact && fullScreen;
   }
 
@@ -207,9 +208,7 @@ class NotificationService {
           audioAttributesUsage: alarm
               ? AudioAttributesUsage.alarm
               : AudioAttributesUsage.notification,
-          sound: alarm && prefs.alarmSoundUri.isNotEmpty
-              ? UriAndroidNotificationSound(prefs.alarmSoundUri)
-              : null,
+          sound: alarm ? _alarmSound(prefs.alarmSoundUri) : null,
           enableVibration: !alarm || prefs.alarmVibration,
           icon: '@mipmap/ic_launcher',
         ),
@@ -359,7 +358,12 @@ class NotificationService {
   }
 
   String _alarmChannelId(AppSettings settings) =>
-      'consistiq_alarm_${_hash(settings.alarmSoundUri)}_${settings.alarmVibration ? 1 : 0}';
+      'consistiq_alarm_v2_${_hash(settings.alarmSoundUri)}_${settings.alarmVibration ? 1 : 0}';
+
+  UriAndroidNotificationSound _alarmSound(String soundUri) =>
+      UriAndroidNotificationSound(
+        soundUri.isEmpty ? _defaultAlarmSoundUri : soundUri,
+      );
 
   Future<void> _ensureAlarmChannel(AppSettings settings) async {
     final soundUri = settings.alarmSoundUri;
@@ -369,7 +373,7 @@ class NotificationService {
       description: 'Full-screen task alarms',
       importance: Importance.max,
       playSound: true,
-      sound: soundUri.isEmpty ? null : UriAndroidNotificationSound(soundUri),
+      sound: _alarmSound(soundUri),
       enableVibration: settings.alarmVibration,
       vibrationPattern: settings.alarmVibration
           ? Int64List.fromList(<int>[0, 350, 250, 350])
@@ -396,9 +400,7 @@ class NotificationService {
         audioAttributesUsage: alarm
             ? AudioAttributesUsage.alarm
             : AudioAttributesUsage.notification,
-        sound: alarm && settings.alarmSoundUri.isNotEmpty
-            ? UriAndroidNotificationSound(settings.alarmSoundUri)
-            : null,
+        sound: alarm ? _alarmSound(settings.alarmSoundUri) : null,
         enableVibration: !alarm || settings.alarmVibration,
         vibrationPattern: alarm && settings.alarmVibration
             ? Int64List.fromList(<int>[0, 350, 250, 350])
