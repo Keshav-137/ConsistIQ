@@ -37,6 +37,7 @@ class _RootShellState extends State<RootShell> with WidgetsBindingObserver {
   StreamSubscription<ReminderPayload>? _sub;
   StreamSubscription<Uri?>? _widgetSub;
   Timer? _poll;
+  Timer? _alarmPoll;
 
   static const _tabs = <(IconData, String)>[
     (Icons.today_rounded, 'Today'),
@@ -66,6 +67,7 @@ class _RootShellState extends State<RootShell> with WidgetsBindingObserver {
       }));
       final p = NotificationService.instance.pending;
       if (p != null) _open(p);
+      _checkAlarms();
     });
     _startPolling();
   }
@@ -80,6 +82,9 @@ class _RootShellState extends State<RootShell> with WidgetsBindingObserver {
       context.read<AppState>().refreshFromDisk().catchError((Object e) {
         debugPrint('Refresh failed: $e');
       });
+    });
+    _alarmPoll = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
       _checkAlarms();
     });
   }
@@ -96,6 +101,8 @@ class _RootShellState extends State<RootShell> with WidgetsBindingObserver {
     } else {
       _poll?.cancel();
       _poll = null;
+      _alarmPoll?.cancel();
+      _alarmPoll = null;
     }
   }
 
@@ -105,6 +112,7 @@ class _RootShellState extends State<RootShell> with WidgetsBindingObserver {
     _sub?.cancel();
     _widgetSub?.cancel();
     _poll?.cancel();
+    _alarmPoll?.cancel();
     super.dispose();
   }
 

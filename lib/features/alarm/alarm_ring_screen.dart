@@ -34,10 +34,12 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
   @override
   void initState() {
     super.initState();
-    HapticFeedback.heavyImpact();
-    _buzz = Timer.periodic(const Duration(milliseconds: 1500), (_) {
+    if (context.read<AppState>().settings.alarmVibration) {
       HapticFeedback.heavyImpact();
-    });
+      _buzz = Timer.periodic(const Duration(milliseconds: 1500), (_) {
+        HapticFeedback.heavyImpact();
+      });
+    }
     unawaited(_startAlarmSound());
   }
 
