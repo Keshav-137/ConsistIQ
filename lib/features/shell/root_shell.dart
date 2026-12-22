@@ -147,8 +147,10 @@ class _RootShellState extends State<RootShell> with WidgetsBindingObserver {
       final ringAt =
           snooze != null ? DateTime.fromMillisecondsSinceEpoch(snooze) : o.due;
       final tag = snooze != null ? '$k|s$snooze' : k;
-      final age = now.difference(ringAt).inSeconds;
-      if (age >= 0 && age < 120 && _ringShown.add(tag)) {
+      final age = now.difference(ringAt);
+      if (!age.isNegative &&
+          age < const Duration(minutes: 2) &&
+          _ringShown.add(tag)) {
         _open(ReminderPayload(t.id, o.dateKey, o.slot));
         return;
       }
