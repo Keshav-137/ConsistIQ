@@ -44,6 +44,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (mounted) toast(context, 'Name updated');
   }
 
+  Future<void> _requestAlarmPermissions() async {
+    try {
+      final granted = await NotificationService.instance.requestPermissions();
+      if (mounted) {
+        toast(
+          context,
+          granted
+              ? 'Alarm permissions are ready.'
+              : 'Allow notifications, exact alarms, and full-screen alarms in Android Settings.',
+        );
+      }
+    } catch (e) {
+      debugPrint('Alarm permission request failed: $e');
+      if (mounted) {
+        toast(context, 'Could not check alarm permissions: $e');
+      }
+    }
+  }
+
   Future<void> _testNotification({
     required bool alarm,
     required AppSettings settings,
@@ -162,7 +181,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               label: 'Grant alarm and notification permissions',
               icon: Icons.verified_user_rounded,
               compact: true,
-              onTap: () => NotificationService.instance.requestPermissions(),
+              onTap: _requestAlarmPermissions,
             ),
             const SizedBox(height: 10),
             Row(children: [

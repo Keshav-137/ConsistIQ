@@ -126,13 +126,27 @@ class NotificationService {
 
   void clearPending() => pending = null;
 
-  Future<void> requestPermissions() async {
+  Future<bool> requestAlarmPermissions() async {
     final a = _android;
-    await a?.requestNotificationsPermission();
-    final exact = (await a?.canScheduleExactNotifications()) ?? true;
-    if (!exact) await a?.requestExactAlarmsPermission();
-    await a?.requestFullScreenIntentPermission();
-    await Permission.ignoreBatteryOptimizations.request();
+    if (a == null) return true;
+
+    await a.requestNotificationsPermission();
+    if (!(await a.areNotificationsEnabled() ?? false)) return false;
+
+    var exact = await a.canScheduleExactNotifications() ?? true;
+    if (!exact) {
+      await a.requestExactAlarmsPermission();
+      exact = await a.canScheduleExactNotifications() ?? false;
+    }
+    final fullScreen =
+        await a.requestFullScreenIntentPermission() ?? false;
+    return exact && fullScreen;
+  }
+
+  Future<bool> requestPermissions() async {
+    final ready = await requestAlarmPermissions();
+    if (ready) await Permission.ignoreBatteryOptimizations.request();
+    return ready;
   }
 
   int _hash(String s) {

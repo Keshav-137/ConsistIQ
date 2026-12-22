@@ -7,6 +7,7 @@ import '../../core/utils/time_utils.dart';
 import '../../core/widgets/glass_container.dart';
 import '../../core/widgets/glass_widgets.dart';
 import '../../data/models/task_item.dart';
+import '../../services/notification_service.dart';
 import '../../state/app_state.dart';
 
 class TaskEditorScreen extends StatefulWidget {
@@ -227,8 +228,28 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
       planId: old?.planId,
       createdAt: old?.createdAt,
     );
-    await context.read<AppState>().saveTask(item);
-    if (mounted) Navigator.of(context).pop();
+    final state = context.read<AppState>();
+    await state.saveTask(item);
+    var alarmReady = true;
+    if (item.notify && item.alarmStyle && state.settings.notificationsOn) {
+      try {
+        alarmReady =
+            await NotificationService.instance.requestAlarmPermissions();
+        await state.reschedule();
+      } catch (e) {
+        debugPrint('Alarm permission setup failed: $e');
+        alarmReady = false;
+      }
+    }
+    if (mounted) {
+      if (!alarmReady) {
+        toast(
+          context,
+          'Task saved, but Android alarm permissions are missing. Grant notifications, exact alarms, and full-screen alarms in Settings.',
+        );
+      }
+      Navigator.of(context).pop();
+    }
   }
 
   Widget _section(String title, Widget child) => Padding(
