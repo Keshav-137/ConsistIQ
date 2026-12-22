@@ -11,11 +11,6 @@ import '../../data/models/task_item.dart';
 import '../../services/notification_service.dart';
 import '../../state/app_state.dart';
 
-// Solid colours only: no blur, no looping animations, so nothing lags.
-const _bgTop = Color(0xFF4A1020);
-const _bgBottom = Color(0xFF141A2E);
-const _muted = Color(0xFFD5D8E5);
-
 /// Full-screen alarm. Opens when an alarm notification is tapped (or when the
 /// full-screen intent fires over the lock screen), and also by itself when an
 /// alarm time arrives while the app is open.
@@ -109,14 +104,15 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
   }
 
   Widget _shell({required Widget body, required Widget actions}) {
+    final colors = context.glass;
     return Scaffold(
-      backgroundColor: _bgBottom,
+      backgroundColor: colors.background.last,
       body: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [_bgTop, _bgBottom],
+            colors: [colors.background.first, colors.background.last],
           ),
         ),
         child: SafeArea(
@@ -138,20 +134,23 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
   Widget _button(
     String label, {
     required VoidCallback? onTap,
-    Color color = Colors.white,
-    Color textColor = _bgBottom,
+    Color? color,
+    Color? textColor,
     double height = 56,
   }) {
+    final colors = context.glass;
+    final background = color ?? colors.tintTop;
+    final foreground = textColor ?? colors.text;
     return SizedBox(
       width: double.infinity,
       height: height,
       child: FilledButton(
         onPressed: onTap,
         style: FilledButton.styleFrom(
-          backgroundColor: color,
-          foregroundColor: textColor,
-          disabledBackgroundColor: color.withValues(alpha: 0.4),
-          disabledForegroundColor: textColor.withValues(alpha: 0.7),
+          backgroundColor: background,
+          foregroundColor: foreground,
+          disabledBackgroundColor: background.withValues(alpha: 0.4),
+          disabledForegroundColor: foreground.withValues(alpha: 0.7),
           padding: const EdgeInsets.symmetric(horizontal: 8),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -169,14 +168,15 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
   @override
   Widget build(BuildContext context) {
     final st = context.watch<AppState>();
+    final colors = context.glass;
     final p = widget.payload;
     final t = st.taskById(p.taskId);
 
     if (t == null || p.slot >= t.times.length) {
       return _shell(
-        body: const Text('This alarm is no longer available.',
+        body: Text('This alarm is no longer available.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white, fontSize: 18)),
+            style: TextStyle(color: colors.text, fontSize: 18)),
         actions: _button('Close', onTap: _close),
       );
     }
@@ -194,16 +194,16 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
           const SizedBox(height: 24),
           CircleAvatar(
             radius: 56,
-            backgroundColor: Colors.white,
+            backgroundColor: colors.tintTop,
             child: Icon(t.kind.icon, size: 56, color: t.kind.color),
           ),
           const SizedBox(height: 20),
           Text(t.title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 30,
                   fontWeight: FontWeight.w800,
-                  color: Colors.white)),
+                  color: colors.text)),
           const SizedBox(height: 8),
           Text(
             [
@@ -212,7 +212,7 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
               if (t.dose.isNotEmpty) t.dose,
             ].join(', '),
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 16, color: _muted),
+            style: TextStyle(fontSize: 16, color: colors.subText),
           ),
           if (t.notes.isNotEmpty) ...[
             const SizedBox(height: 8),
@@ -220,15 +220,15 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
                 textAlign: TextAlign.center,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: _muted)),
+                style: TextStyle(color: colors.subText)),
           ],
           if (comp != null) ...[
             const SizedBox(height: 20),
             Text(comp.status == 'done' ? 'Already done' : 'Already skipped',
-                style: const TextStyle(
+                style: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 18,
-                    color: Colors.white)),
+                    color: colors.text)),
           ],
         ]),
         actions: comp != null
@@ -276,8 +276,8 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
                           }
                         },
                   child: Text(med ? 'Skip this dose' : 'Skip',
-                      style: const TextStyle(
-                          color: Colors.white,
+                      style: TextStyle(
+                          color: colors.text,
                           fontSize: 16,
                           fontWeight: FontWeight.w700)),
                 ),
@@ -315,12 +315,13 @@ class _LiveClockState extends State<_LiveClock> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.glass;
     return Text(
       fmtHm(_now.hour, _now.minute),
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 64,
         fontWeight: FontWeight.w800,
-        color: Colors.white,
+        color: colors.text,
       ),
     );
   }

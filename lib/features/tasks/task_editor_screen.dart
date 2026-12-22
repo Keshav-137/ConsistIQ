@@ -245,7 +245,7 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
       if (!alarmReady) {
         toast(
           context,
-          'Task saved, but Android alarm permissions are missing. Grant notifications, exact alarms, and full-screen alarms in Settings.',
+          'Task saved. Enable notifications, exact alarms, and Allow full-screen notifications for ConsistIQ in Android Settings so the alarm can open over the lock screen.',
         );
       }
       Navigator.of(context).pop();

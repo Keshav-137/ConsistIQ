@@ -52,7 +52,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           context,
           granted
               ? 'Alarm permissions are ready.'
-              : 'Allow notifications, exact alarms, and full-screen alarms in Android Settings.',
+              : 'Enable notifications, exact alarms, and Allow full-screen notifications for ConsistIQ in Android Settings.',
         );
       }
     } catch (e) {
