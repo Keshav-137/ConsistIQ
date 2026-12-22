@@ -69,7 +69,11 @@ app is in the background.
 In **Settings → Notifications and alarms**, enable reminders and use the
 permission button to grant the Android notification, exact-alarm, and
 full-screen alarm permissions that your device offers. Use the test buttons to
-check reminder and alarm delivery.
+check reminder and alarm delivery. Saving a task with **Ring like an alarm**
+also requests the Android permissions needed for background alarm delivery.
+If any request is denied, the task is still saved, but Android may only show
+the alarm screen while ConsistIQ is open; grant the missing permissions from
+the button above.
 
 In **Settings → Alarm settings**, configure vibration, ringtone, default
 reminder lead time, snooze duration, and whether new tasks use full-screen

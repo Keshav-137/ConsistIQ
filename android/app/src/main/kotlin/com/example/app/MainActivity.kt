@@ -8,6 +8,7 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.net.Uri
+import android.os.PowerManager
 import android.os.Process
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterFragmentActivity
@@ -128,6 +129,7 @@ class MainActivity : FlutterFragmentActivity() {
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build()
             )
+            player.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK)
             player.isLooping = true
             player.setDataSource(this, uri)
             alarmPlayer = player
